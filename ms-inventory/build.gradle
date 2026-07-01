@@ -1,0 +1,55 @@
+// 1. PLUGINS DE CONSTRUCCIÓN
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.1.0' // La versión estable de Spring Boot elegida
+    id 'io.spring.dependency-management' version '1.1.7' // Manejador de versiones de dependencias
+}
+
+group = 'com.fullrepar'
+version = '0.0.1-SNAPSHOT'
+
+// 2. ENTORNO DE COMPILACIÓN (JAVA 25)
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+// 3. CONFIGURACIÓN COMPLEMENTARIA DE LOMBOK
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+}
+
+// 4. REPOSITORIO DE DESCARGAS
+repositories {
+    mavenCentral() // Servidor global de donde Gradle descargará todas las librerías
+}
+
+// 5. INGREDIENTES / DEPENDENCIAS DEL PROYECTO
+dependencies {
+    // Motor Web tradicional imperativo para endpoints REST (corrige el webmvc según bitácora)
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    
+    // Conector de Datos (JPA) para mapear clases Java a tablas SQL
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    
+    // El Driver oficial de PostgreSQL para que Java pueda comunicarse con tu contenedor Docker (Puerto 5434)
+    runtimeOnly 'org.postgresql:postgresql'
+    
+    // Validador de esquemas de entrada para asegurar que los JSON no vengan vacíos o corruptos
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    
+    // Herramienta de productividad para automatizar Getters, Setters y Constructores en las entidades
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+    
+    // Ecosistema integrado para pruebas unitarias y de integración
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testCompileOnly 'org.projectlombok:lombok'
+    testAnnotationProcessor 'org.projectlombok:lombok'
+}
+
+// 6. PLATAFORMA DE TESTEO
+tasks.named('test') {
+    useJUnitPlatform()
+}

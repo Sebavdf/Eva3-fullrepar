@@ -1,0 +1,29 @@
+server:
+  port: 8081 # Puerto asignado a ms-auth en la bitácora
+
+spring:
+  application:
+    name: ms-auth
+
+  datasource:
+    # URL apuntando a tu PostgreSQL en Docker (puerto 5432)
+    url: jdbc:postgresql://localhost:5432/fullrepar_auth_db
+    username: postgres # Usuario por defecto de Docker Postgres
+    password: admin123
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      # Crea o actualiza las tablas automáticamente en Postgres al arrancar
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        # Dialecto específico para las funciones nativas de PostgreSQL
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+# Clave secreta unificada e idéntica a la del bff-gateway
+application:
+  jwt:
+    secret: "MiClaveSecretaSuperSeguraYExtremadamenteLargaParaFirmarLosTokensJWT2026"

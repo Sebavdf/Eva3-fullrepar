@@ -1,0 +1,76 @@
+### ==========================================================================
+### SCRIPT DE PRUEBAS PARA BACKEND FULLREPAR - ARQUITECTURA BFF + MICROSERVICIOS
+### Puerto de Entrada Único (BFF): 8080
+### ==========================================================================
+
+# @name loginAdmin
+POST http://localhost:8080/api/v1/auth/login
+Content-Type: application/json
+
+{
+    "username": "admin",
+    "password": "admin123"
+}
+
+### Guardamos el token que devuelve el login de administrador para las siguientes peticiones
+@tokenAdmin = {{loginAdmin.response.body.token}}
+
+
+### --------------------------------------------------------------------------
+# @name loginUser
+POST http://localhost:8080/api/v1/auth/login
+Content-Type: application/json
+
+{
+    "username": "user",
+    "password": "user123"
+}
+
+### Guardamos el token que devuelve el login de usuario común
+@tokenUser = {{loginUser.response.body.token}}
+
+
+### ==========================================================================
+### SECCIÓN 1: PRUEBAS EN MICROSERVICIO DE INVENTARIO (ms-inventory)
+### ==========================================================================
+
+### GET - Obtener catálogo completo (Acceso Público)
+GET http://localhost:8080/api/v1/productos
+Accept: application/json
+
+
+### POST - Agregar producto (Privado - Requiere ser ADMINISTRADOR)
+### Si pruebas esta petición usando el '@tokenUser' en vez de '@tokenAdmin', el BFF te responderá con un 403 Forbidden.
+POST http://localhost:8080/api/v1/inventario/agregar
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+    "nombre": "Kit Embrague Completo",
+    "descripcion": "Repuesto reforzado para motorización estándar FullRepar",
+    "precio": 45000.00,
+    "stock": 15
+}
+
+
+### ==========================================================================
+### SECCIÓN 2: PRUEBAS EN MICROSERVICIO DE VENTAS (ms-sale)
+### ==========================================================================
+
+### POST - Procesar una compra (Privado - Requiere haber iniciado sesión)
+### El BFF leerá este token, extraerá el ID 20L e inyectará internamente la cabecera X-User-Id
+POST http://localhost:8080/api/v1/ventas/comprar
+Authorization: Bearer {{tokenUser}}
+Content-Type: application/json
+
+{
+    "productoId": 1,
+    "cantidad": 2
+}
+
+
+### GET - Ver historial de compras del usuario logueado (Privado)
+### Te mostrará únicamente las compras registradas para el ID correspondiente al token enviado
+GET http://localhost:8080/api/v1/ventas/historial
+Authorization: Bearer {{tokenUser}}
+Accept: application/json
