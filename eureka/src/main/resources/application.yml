@@ -3,14 +3,20 @@ server:
 
 spring:
   application:
-    name: ms-discovery
+    name: eureka
 
 eureka:
   instance:
     hostname: localhost
   client:
-    # Le decimos a Eureka que no intente registrarse a sí mismo como cliente
+    # --- ESTAS DOS LÍNEAS ARREGLAN EL ERROR DEL LOG ---
     register-with-eureka: false
     fetch-registry: false
     service-url:
       defaultZone: http://${eureka.instance.hostname}:${server.port}/eureka/
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
