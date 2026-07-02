@@ -1,0 +1,16 @@
+server:
+  port: 8761
+
+spring:
+  application:
+    name: ms-discovery
+
+eureka:
+  instance:
+    hostname: localhost
+  client:
+    # Le decimos a Eureka que no intente registrarse a sí mismo como cliente
+    register-with-eureka: false
+    fetch-registry: false
+    service-url:
+      defaultZone: http://${eureka.instance.hostname}:${server.port}/eureka/

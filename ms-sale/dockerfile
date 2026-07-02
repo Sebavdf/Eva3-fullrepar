@@ -1,0 +1,26 @@
+# --- Etapa 1: Compilación ---
+FROM eclipse-temurin:21-jdk-alpine AS builder
+WORKDIR /app
+
+# Copiar el Gradle Wrapper y configuraciones de dependencias
+COPY gradlew .
+COPY gradle ./gradle
+COPY build.gradle .
+COPY settings.gradle .
+
+# Descargar dependencias optimizando el uso de la caché de Docker
+RUN ./gradlew dependencies --no-daemon || true
+
+# Copiar el código fuente y compilar el JAR ejecutable
+COPY src ./src
+RUN ./gradlew bootJar --no-daemon
+
+# --- Etapa 2: Imagen de Ejecución Liviana ---
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+
+# Copiar únicamente el artefacto .jar construido en la etapa anterior
+COPY --from=builder /app/build/libs/*.jar app.jar
+
+# Ejecutar la aplicación optimizando el recolector de basura de Java
+ENTRYPOINT ["java", "-jar", "-XX:+UseG1GC", "app.jar"]

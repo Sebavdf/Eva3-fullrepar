@@ -1,0 +1,109 @@
+version: '3.8'
+
+services:
+  postgres-db:
+    image: postgres:16-alpine
+    container_name: postgres-db
+    environment:
+      POSTGRES_USER: user_fullrepar
+      POSTGRES_PASSWORD: password_secure_2026
+      POSTGRES_DB: db_fullrepar
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - fullrepar-network
+
+  # Aquí cambiamos ms-discovery por eureka para que busque en tu carpeta correcta
+  eureka:
+    build:
+      context: ./eureka
+    container_name: eureka
+    ports:
+      - "8761:8761"
+    networks:
+      - fullrepar-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8761/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ms-auth:
+    build:
+      context: ./ms-auth
+    container_name: ms-auth
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-db:5432/db_fullrepar
+      - SPRING_DATASOURCE_USERNAME=user_fullrepar
+      - SPRING_DATASOURCE_PASSWORD=password_secure_2026
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka:8761/eureka/
+    depends_on:
+      postgres-db:
+        condition: service_started
+      eureka:
+        condition: service_healthy
+    networks:
+      - fullrepar-network
+
+  ms-inventory:
+    build:
+      context: ./ms-inventory
+    container_name: ms-inventory
+    ports:
+      - "8082:8082"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-db:5432/db_fullrepar
+      - SPRING_DATASOURCE_USERNAME=user_fullrepar
+      - SPRING_DATASOURCE_PASSWORD=password_secure_2026
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka:8761/eureka/
+    depends_on:
+      postgres-db:
+        condition: service_started
+      eureka:
+        condition: service_healthy
+    networks:
+      - fullrepar-network
+
+  ms-sale:
+    build:
+      context: ./ms-sale
+    container_name: ms-sale
+    ports:
+      - "8083:8083"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-db:5432/db_fullrepar
+      - SPRING_DATASOURCE_USERNAME=user_fullrepar
+      - SPRING_DATASOURCE_PASSWORD=password_secure_2026
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka:8761/eureka/
+    depends_on:
+      postgres-db:
+        condition: service_started
+      eureka:
+        condition: service_healthy
+    networks:
+      - fullrepar-network
+
+  bff-gateway:
+    build:
+      context: ./bff-gateway
+    container_name: bff-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka:8761/eureka/
+    depends_on:
+      eureka:
+        condition: service_healthy
+    networks:
+      - fullrepar-network
+
+volumes:
+  postgres_data:
+
+networks:
+  fullrepar-network:
+    driver: bridge
