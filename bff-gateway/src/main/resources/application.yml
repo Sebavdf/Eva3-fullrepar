@@ -1,54 +1,51 @@
-server:
-  port: 8080
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.3.5'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
 
-spring:
-  application:
-    name: bff-gateway
+group = 'com.fullrepar'
+version = '0.0.1-SNAPSHOT'
 
-  cloud:
-    gateway:
-      discovery:
-        locator:
-          enabled: false
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
 
-      routes:
+repositories {
+    mavenCentral()
+}
 
-        # =========================
-        # AUTH SERVICE
-        # =========================
-        - id: ms-auth-route
-          uri: http://localhost:8081
-          predicates:
-            - Path=/api/v1/auth/**
-          filters:
-            - AddRequestHeader=X-Gateway, bff
+dependencyManagement {
+    imports {
+        mavenBom "org.springframework.cloud:spring-cloud-dependencies:2023.0.4"
+    }
+}
 
-        # =========================
-        # INVENTORY - PRODUCTOS (PUBLICO)
-        # =========================
-        - id: ms-inventory-productos
-          uri: http://localhost:8082
-          predicates:
-            - Path=/api/v1/productos/**
-          filters:
-            - AddRequestHeader=X-Gateway, bff
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-webflux'
+    implementation 'org.springframework.cloud:spring-cloud-starter-gateway'
 
-        # =========================
-        # INVENTORY - ADMIN (PROTEGIDO LOGICAMENTE)
-        # =========================
-        - id: ms-inventory-admin
-          uri: http://localhost:8082
-          predicates:
-            - Path=/api/v1/inventario/**
-          filters:
-            - AddRequestHeader=X-Gateway, bff
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.5'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.5'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.5'
 
-        # =========================
-        # SALES SERVICE
-        # =========================
-        - id: ms-sale-route
-          uri: http://localhost:8083
-          predicates:
-            - Path=/api/v1/ventas/**
-          filters:
-            - AddRequestHeader=X-Gateway, bff
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+tasks.named("bootRun") {
+    systemProperty "spring.main.lazy-initialization", "false"
+}
+springdoc:
+  swagger-ui:
+    urls:
+      - name: "1. Autenticación (ms-auth)"
+        url: /api/v1/auth/v3/api-docs
+      - name: "2. Inventario (ms-inventory)"
+        url: /api/v1/productos/v3/api-docs
+      - name: "3. Ventas (ms-sale)"
+        url: /api/v1/ventas/v3/api-docs

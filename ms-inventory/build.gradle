@@ -10,8 +10,8 @@ version = '0.0.1-SNAPSHOT'
 
 // 2. ENTORNO DE COMPILACIÓN (JAVA 25)
 java {
-    sourceCompatibility = JavaVersion.VERSION_25
-    targetCompatibility = JavaVersion.VERSION_25
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
 }
 // 3. CONFIGURACIÓN COMPLEMENTARIA DE LOMBOK
 configurations {
@@ -29,6 +29,7 @@ repositories {
 dependencies {
     // Motor Web tradicional imperativo para endpoints REST (corrige el webmvc según bitácora)
     implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0'
     
     // Conector de Datos (JPA) para mapear clases Java a tablas SQL
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
