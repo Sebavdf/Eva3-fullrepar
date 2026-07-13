@@ -7,12 +7,13 @@ spring:
 
 eureka:
   instance:
-    hostname: localhost
+    # CAMBIA ESTO: En lugar de localhost, pon "eureka"
+    hostname: eureka 
   client:
-    # --- ESTAS DOS LÍNEAS ARREGLAN EL ERROR DEL LOG ---
     register-with-eureka: false
     fetch-registry: false
     service-url:
+      # Ahora esto se resolverá automáticamente como http://eureka:8761/eureka/
       defaultZone: http://${eureka.instance.hostname}:${server.port}/eureka/
 
 management:

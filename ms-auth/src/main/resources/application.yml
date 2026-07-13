@@ -1,6 +1,6 @@
 server:
   port: 8081 # Puerto asignado a ms-auth en la bitácora
-
+  forward-headers-strategy: framework
 spring:
   application:
     name: ms-auth
@@ -23,7 +23,18 @@ spring:
         # Dialecto específico para las funciones nativas de PostgreSQL
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
-# Clave secreta unificada e idéntica a la del bff-gateway
+eureka:
+  instance:
+    prefer-ip-address: true
+  client:
+    service-url:
+      defaultZone: http://eureka:8761/eureka/
+
+# Clave secreta unificada e idéntica a la del bff-gateway (mínimo 32 caracteres, exigido por JJWT/HMAC-SHA256)
 application:
   jwt:
-    secret: "MiClaveSecretaSuperSeguraYExtremadamenteLargaParaFirmarLosTokensJWT2026"
+    secret: FullRepar2026SecretKeyForJWTSigning
+
+springdoc:
+  api-docs:
+    path: /api/v1/auth/v3/api-docs

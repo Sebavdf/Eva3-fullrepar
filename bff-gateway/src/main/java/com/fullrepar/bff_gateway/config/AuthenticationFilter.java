@@ -29,7 +29,10 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
 
     private final List<String> publicEndpoints = List.of(
             "/api/v1/auth/login",
-            "/api/v1/productos"
+            "/api/v1/productos",
+            "/api/v1/auth/v3/api-docs",
+            "/api/v1/productos/v3/api-docs",
+            "/api/v1/ventas/v3/api-docs"
     );
 
     @Override

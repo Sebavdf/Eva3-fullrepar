@@ -25,11 +25,20 @@ repositories {
     mavenCentral() // Servidor global de donde Gradle descargará todas las librerías
 }
 
+dependencyManagement {
+    imports {
+        mavenBom "org.springframework.cloud:spring-cloud-dependencies:2025.1.2"
+    }
+}
+
 // 5. INGREDIENTES / DEPENDENCIAS DEL PROYECTO
 dependencies {
     // Motor Web tradicional imperativo para endpoints REST (corrige el webmvc según bitácora)
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0'
+
+    // Cliente de Eureka: para que este servicio se registre solo
+    implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
     
     // Conector de Datos (JPA) para mapear clases Java a tablas SQL
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
